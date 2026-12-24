@@ -1,0 +1,655 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#111827">
+<meta name="description" content="اكتشف عمرك الحقيقي بالسنوات والشهور والأيام، واحسب إجمالي الأيام والساعات والدقائق التي عشتها مع MyAge.">
+<meta name="keywords" content="حساب العمر, حاسبة العمر, حساب السن, تاريخ الميلاد, Age Calculator">
+<meta name="author" content="MyAge">
+<title>MyAge - اكتشف وقتك</title>
+
+<style>
+:root {
+  --bg:#101525;
+  --surface:#192238;
+  --surface2:#222e47;
+  --text:#f4f5fb;
+  --muted:#9ba8c1;
+  --primary:#8b78ff;
+  --primary2:#6555dc;
+  --border:rgba(255,255,255,.09);
+  --shadow:0 15px 45px rgba(0,0,0,.2);
+}
+body.light {
+  --bg:#f3f5fb;
+  --surface:#ffffff;
+  --surface2:#f0efff;
+  --text:#20243a;
+  --muted:#69748a;
+  --primary:#715cf2;
+  --primary2:#5743d2;
+  --border:rgba(30,35,70,.1);
+  --shadow:0 12px 35px rgba(40,40,80,.08);
+}
+* {box-sizing:border-box;margin:0;padding:0}
+body {
+  font-family:Arial,Tahoma,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  transition:.3s;
+}
+button,input {font:inherit}
+button {cursor:pointer}
+.container {width:min(1050px,92%);margin:auto}
+header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:24px 0;
+}
+.logo {
+  font-size:27px;
+  font-weight:900;
+  letter-spacing:-1px;
+}
+.logo span {color:var(--primary)}
+.header-actions {display:flex;gap:10px}
+.icon-btn {
+  width:42px;height:42px;
+  border:1px solid var(--border);
+  border-radius:13px;
+  background:var(--surface);
+  color:var(--text);
+  font-size:19px;
+}
+.hero {
+  text-align:center;
+  padding:45px 10px 30px;
+}
+.hero .tag {
+  display:inline-block;
+  color:var(--primary);
+  background:var(--surface2);
+  padding:8px 16px;
+  border-radius:30px;
+  font-size:13px;
+  margin-bottom:22px;
+}
+.hero h1 {
+  font-size:clamp(30px,6vw,49px);
+  line-height:1.3;
+  margin-bottom:14px;
+}
+.hero h1 span {color:var(--primary)}
+.hero p {
+  color:var(--muted);
+  line-height:1.8;
+  max-width:570px;
+  margin:auto;
+  font-size:15px;
+}
+.main-card {
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:24px;
+  padding:30px;
+  max-width:700px;
+  margin:15px auto 35px;
+  box-shadow:var(--shadow);
+}
+.main-card h2 {font-size:20px;margin-bottom:10px}
+.main-card .hint {color:var(--muted);font-size:13px;margin-bottom:22px}
+.input-group label {
+  display:block;
+  font-size:14px;
+  font-weight:bold;
+  margin-bottom:10px;
+}
+input[type="date"] {
+  display:block;
+  width:100%;
+  min-height:56px;
+  padding:14px 16px;
+  border-radius:14px;
+  border:1px solid var(--border);
+  background:var(--bg);
+  color:var(--text);
+  outline:none;
+  font-size:16px;
+  font-family:Arial,Tahoma,sans-serif;
+  direction:ltr;
+  text-align:left;
+  color-scheme:dark;
+  transition:border-color .2s, box-shadow .2s, background .2s;
+  cursor:pointer;
+  -webkit-appearance:none;
+  appearance:none;
+}
+body.light input[type="date"] {color-scheme:light}
+input[type="date"]:hover {
+  border-color:rgba(139,120,255,.55);
+}
+input[type="date"]:focus {
+  border-color:var(--primary);
+  box-shadow:0 0 0 3px rgba(139,120,255,.15);
+}
+input[type="date"]::-webkit-calendar-picker-indicator {
+  cursor:pointer;
+  opacity:.8;
+  padding:4px;
+  border-radius:6px;
+}
+body:not(.light) input[type="date"]::-webkit-calendar-picker-indicator {
+  filter:invert(1);
+}
+input:focus {border-color:var(--primary)}
+.calculate-btn {
+  width:100%;
+  margin-top:18px;
+  padding:16px;
+  border:0;
+  border-radius:13px;
+  background:linear-gradient(110deg,var(--primary),var(--primary2));
+  color:white;
+  font-size:16px;
+  font-weight:bold;
+  transition:.2s;
+}
+.calculate-btn:hover {transform:translateY(-2px);filter:brightness(1.1)}
+.error {
+  color:#ff7777;
+  font-size:13px;
+  margin-top:12px;
+  display:none;
+}
+.results {display:none;margin-top:35px}
+.results.show {display:block;animation:fade .4s}
+@keyframes fade {
+  from {opacity:0;transform:translateY(10px)}
+  to {opacity:1;transform:translateY(0)}
+}
+.result-title {text-align:center;margin-bottom:22px}
+.result-title h2 {font-size:23px;margin-bottom:8px}
+.result-title p {color:var(--muted);font-size:13px}
+.age-display {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin-bottom:24px;
+}
+.age-box {
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:16px;
+  text-align:center;
+  padding:23px 8px;
+}
+.age-box strong {
+  display:block;
+  font-size:clamp(27px,5vw,40px);
+  color:var(--primary);
+  margin-bottom:9px;
+}
+.age-box span {font-size:13px;color:var(--muted)}
+.section-title {font-size:17px;margin:25px 0 15px}
+.stats-grid {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+}
+.stat {
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:18px;
+}
+.stat .label {color:var(--muted);font-size:12px;margin-bottom:10px}
+.stat .number {font-size:22px;font-weight:bold;overflow-wrap:anywhere}
+.birthday {
+  margin-top:18px;
+  padding:20px;
+  border-radius:16px;
+  background:linear-gradient(120deg,rgba(139,120,255,.17),rgba(101,85,220,.08));
+  border:1px solid rgba(139,120,255,.2);
+}
+.birthday h3 {font-size:16px;margin-bottom:12px}
+.birthday .days {
+  color:var(--primary);
+  font-size:27px;
+  font-weight:bold;
+}
+.birthday p {color:var(--muted);font-size:13px;margin-top:8px;line-height:1.7}
+.share-btn {
+  width:100%;
+  padding:14px;
+  margin-top:18px;
+  border:1px solid var(--primary);
+  border-radius:12px;
+  background:transparent;
+  color:var(--primary);
+  font-weight:bold;
+  font-size:14px;
+}
+.share-btn:hover {background:var(--surface2)}
+footer {
+  text-align:center;
+  padding:35px 10px;
+  color:var(--muted);
+  font-size:13px;
+  line-height:2;
+}
+footer strong {color:var(--primary)}
+@media(max-width:550px) {
+  .main-card {padding:20px 15px}
+  .hero {padding-top:35px}
+  .age-display {gap:7px}
+  .age-box {padding:18px 4px}
+  .age-box span {font-size:11px}
+  .stats-grid {gap:9px}
+  .stat {padding:14px}
+  .stat .number {font-size:18px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <div class="logo">My<span>Age</span></div>
+  <div class="header-actions">
+    <button class="icon-btn" id="languageBtn" aria-label="Change language">EN</button>
+    <button class="icon-btn" id="themeBtn" aria-label="Change theme">☀</button>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="tag" id="tag">✦ اكتشف وقتك</div>
+  <h1 id="heroTitle">كل لحظة في حياتك <span>لها قيمة</span></h1>
+  <p id="heroDescription">
+    أدخل تاريخ ميلادك واكتشف عمرك بالتفصيل،
+    وعدد الأيام والساعات التي عشتها حتى الآن.
+  </p>
+</section>
+
+<section class="main-card">
+  <h2 id="formTitle">احسب عمرك الآن</h2>
+  <p class="hint" id="formHint">أدخل تاريخ ميلادك لنبدأ الرحلة.</p>
+
+  <div class="input-group">
+    <label for="birthDate" id="dateLabel">تاريخ الميلاد</label>
+    <input type="date" id="birthDate">
+  </div>
+
+  <button class="calculate-btn" id="calculateBtn">احسب عمري ✨</button>
+  <p class="error" id="error"></p>
+
+  <section class="results" id="results">
+    <div class="result-title">
+      <h2 id="resultHeading">عمرك الحقيقي هو</h2>
+      <p id="birthDay"></p>
+    </div>
+
+    <div class="age-display">
+      <div class="age-box">
+        <strong id="years">0</strong>
+        <span id="yearsLabel">سنة</span>
+      </div>
+      <div class="age-box">
+        <strong id="months">0</strong>
+        <span id="monthsLabel">شهر</span>
+      </div>
+      <div class="age-box">
+        <strong id="days">0</strong>
+        <span id="daysLabel">يوم</span>
+      </div>
+    </div>
+
+    <h3 class="section-title" id="statsTitle">إحصائيات حياتك</h3>
+    <div class="stats-grid">
+      <div class="stat">
+        <div class="label" id="totalDaysLabel">إجمالي الأيام</div>
+        <div class="number" id="totalDays">0</div>
+      </div>
+      <div class="stat">
+        <div class="label" id="totalMonthsLabel">إجمالي الشهور</div>
+        <div class="number" id="totalMonths">0</div>
+      </div>
+      <div class="stat">
+        <div class="label" id="totalWeeksLabel">إجمالي الأسابيع</div>
+        <div class="number" id="totalWeeks">0</div>
+      </div>
+      <div class="stat">
+        <div class="label" id="totalHoursLabel">إجمالي الساعات</div>
+        <div class="number" id="totalHours">0</div>
+      </div>
+      <div class="stat">
+        <div class="label" id="totalMinutesLabel">إجمالي الدقائق</div>
+        <div class="number" id="totalMinutes">0</div>
+      </div>
+    </div>
+
+    <div class="birthday">
+      <h3 id="birthdayTitle">🎂 عيد ميلادك القادم</h3>
+      <div class="days" id="birthdayDays">0</div>
+      <p id="birthdayText"></p>
+    </div>
+
+    <button class="share-btn" id="shareBtn">↗ مشاركة نتيجتي</button>
+  </section>
+</section>
+</main>
+
+<footer>
+  <strong>MyAge</strong> — <span id="footerText">اكتشف وقتك، واستمتع بكل لحظة.</span>
+  <br>© <span id="yearNow"></span> MyAge. All rights reserved.
+</footer>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+let currentLanguage = "ar";
+let birthDateValue = null;
+let lastResult = null;
+
+const translations = {
+  ar: {
+    tag:"✦ اكتشف وقتك",
+    heroTitle:'كل لحظة في حياتك <span>لها قيمة</span>',
+    heroDescription:"أدخل تاريخ ميلادك واكتشف عمرك بالتفصيل، وعدد الأيام والساعات التي عشتها حتى الآن.",
+    formTitle:"احسب عمرك الآن",
+    formHint:"أدخل تاريخ ميلادك لنبدأ الرحلة.",
+    dateLabel:"تاريخ الميلاد",
+    calculate:"احسب عمري ✨",
+    resultHeading:"عمرك الحقيقي هو",
+    year:"سنة", month:"شهر", day:"يوم",
+    statsTitle:"إحصائيات حياتك",
+    totalDaysLabel:"إجمالي الأيام",
+    totalMonthsLabel:"إجمالي الشهور",
+    totalWeeksLabel:"إجمالي الأسابيع",
+    totalHoursLabel:"إجمالي الساعات",
+    totalMinutesLabel:"إجمالي الدقائق",
+    birthdayTitle:"🎂 عيد ميلادك القادم",
+    share:"↗ مشاركة نتيجتي",
+    footer:"اكتشف وقتك، واستمتع بكل لحظة.",
+    error:"من فضلك أدخل تاريخ ميلاد صحيح، ولا يمكن اختيار تاريخ في المستقبل.",
+    birthdayToday:"🎉 عيد ميلاد سعيد! اليوم هو يوم ميلادك.",
+    birthdayIn:"متبقي {n} يوم على عيد ميلادك القادم.",
+    birthdayTomorrow:"غداً عيد ميلادك! استعد للاحتفال 🎉",
+    birthdayDate:"موعد عيد ميلادك القادم: ",
+    shareText:"عمري {y} سنة و{m} شهر و{d} يوم! احسب عمرك أنت أيضاً على MyAge.",
+    daysAgo:"يوم",
+    dayNames:["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"]
+  },
+  en: {
+    tag:"✦ Discover Your Time",
+    heroTitle:'Every moment of your life <span>matters</span>',
+    heroDescription:"Enter your birth date and discover your exact age, including the days and hours you have lived.",
+    formTitle:"Calculate Your Age",
+    formHint:"Enter your date of birth to begin.",
+    dateLabel:"Date of Birth",
+    calculate:"Calculate My Age ✨",
+    resultHeading:"Your Exact Age Is",
+    year:"Years",month:"Months",day:"Days",
+    statsTitle:"Your Life Statistics",
+    totalDaysLabel:"Total Days",
+    totalMonthsLabel:"Total Months",
+    totalWeeksLabel:"Total Weeks",
+    totalHoursLabel:"Total Hours",
+    totalMinutesLabel:"Total Minutes",
+    birthdayTitle:"🎂 Your Next Birthday",
+    share:"↗ Share My Result",
+    footer:"Discover your time. Enjoy every moment.",
+    error:"Please enter a valid birth date. Future dates are not allowed.",
+    birthdayToday:"🎉 Happy Birthday! Today is your birthday.",
+    birthdayIn:"{n} days until your next birthday.",
+    birthdayTomorrow:"Your birthday is tomorrow! 🎉",
+    birthdayDate:"Your next birthday: ",
+    shareText:"I am {y} years, {m} months and {d} days old! Calculate your age on MyAge.",
+    daysAgo:"days",
+    dayNames:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]
+  }
+};
+
+function utcDate(date) {
+  return Date.UTC(date.getFullYear(),date.getMonth(),date.getDate());
+}
+
+function daysBetween(a,b) {
+  return Math.round((utcDate(b)-utcDate(a))/86400000);
+}
+
+function addMonths(date,amount) {
+  const total = date.getMonth()+amount;
+  const year = date.getFullYear()+Math.floor(total/12);
+  const month = ((total%12)+12)%12;
+  const day = Math.min(date.getDate(),new Date(year,month+1,0).getDate());
+  return new Date(year,month,day);
+}
+
+function calculateAge(birth,today) {
+  let years = today.getFullYear()-birth.getFullYear();
+
+  if (addMonths(birth,years*12)>today) years--;
+
+  let cursor = addMonths(birth,years*12);
+  let months = 0;
+
+  while (months<11 && addMonths(cursor,1)<=today) {
+    cursor = addMonths(cursor,1);
+    months++;
+  }
+
+  const days = daysBetween(cursor,today);
+  const totalDays = daysBetween(birth,today);
+
+  return {
+    years,months,days,totalDays,
+    totalWeeks:Math.floor(totalDays/7),
+    totalHours:totalDays*24,
+    totalMinutes:totalDays*1440
+  };
+}
+
+function getNextBirthday(birth,today) {
+  let year = today.getFullYear();
+  let next = new Date(year,birth.getMonth(),birth.getDate());
+
+  // February 29 is observed on February 28 in non-leap years.
+  if (birth.getMonth()===1 && birth.getDate()===29 &&
+      next.getMonth()!==1) {
+    next = new Date(year,1,28);
+  }
+
+  if (next<new Date(today.getFullYear(),today.getMonth(),today.getDate())) {
+    year++;
+    next = new Date(year,birth.getMonth(),birth.getDate());
+    if (birth.getMonth()===1 && birth.getDate()===29 &&
+        next.getMonth()!==1) {
+      next = new Date(year,1,28);
+    }
+  }
+
+  return next;
+}
+
+function formatNumber(value) {
+  return new Intl.NumberFormat(
+    currentLanguage==="ar" ? "ar-EG" : "en-US"
+  ).format(value);
+}
+
+function displayResult() {
+  const birth = birthDateValue;
+  const today = new Date();
+  const age = calculateAge(birth,today);
+  const t = translations[currentLanguage];
+
+  $("years").textContent = formatNumber(age.years);
+  $("months").textContent = formatNumber(age.months);
+  $("days").textContent = formatNumber(age.days);
+
+  $("totalDays").textContent = formatNumber(age.totalDays);
+  $("totalMonths").textContent = formatNumber(age.years * 12 + age.months);
+  $("totalWeeks").textContent = formatNumber(age.totalWeeks);
+  $("totalHours").textContent = formatNumber(age.totalHours);
+  $("totalMinutes").textContent = formatNumber(age.totalMinutes);
+
+  $("yearsLabel").textContent = t.year;
+  $("monthsLabel").textContent = t.month;
+  $("daysLabel").textContent = t.day;
+
+  $("birthDay").textContent = t.dayNames[birth.getDay()];
+
+  const nextBirthday = getNextBirthday(birth,today);
+  const remaining = daysBetween(today,nextBirthday);
+
+  $("birthdayDays").textContent = formatNumber(remaining);
+
+  if (remaining===0) {
+    $("birthdayText").textContent = t.birthdayToday;
+  } else if (remaining===1) {
+    $("birthdayText").textContent = t.birthdayTomorrow;
+  } else {
+    $("birthdayText").textContent =
+      t.birthdayIn.replace("{n}",formatNumber(remaining));
+  }
+
+  lastResult = age;
+  $("results").classList.add("show");
+  $("error").style.display="none";
+}
+
+function calculate() {
+  const value = $("birthDate").value;
+
+  if (!value) {
+    showError();
+    return;
+  }
+
+  const [year,month,day] = value.split("-").map(Number);
+  const birth = new Date(year,month-1,day);
+  const today = new Date();
+
+  if (
+    birth.getFullYear()!==year ||
+    birth.getMonth()!==month-1 ||
+    birth.getDate()!==day ||
+    birth>new Date(today.getFullYear(),today.getMonth(),today.getDate())
+  ) {
+    showError();
+    return;
+  }
+
+  birthDateValue = birth;
+  displayResult();
+}
+
+function showError() {
+  $("error").textContent=translations[currentLanguage].error;
+  $("error").style.display="block";
+  $("results").classList.remove("show");
+}
+
+function setLanguage(lang) {
+  currentLanguage=lang;
+  const t=translations[lang];
+
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+
+  const mapping = {
+    tag:"tag",
+    heroTitle:"heroTitle",
+    heroDescription:"heroDescription",
+    formTitle:"formTitle",
+    formHint:"formHint",
+    dateLabel:"dateLabel",
+    resultHeading:"resultHeading",
+    statsTitle:"statsTitle",
+    totalDaysLabel:"totalDaysLabel",
+    totalMonthsLabel:"totalMonthsLabel",
+    totalWeeksLabel:"totalWeeksLabel",
+    totalHoursLabel:"totalHoursLabel",
+    totalMinutesLabel:"totalMinutesLabel",
+    birthdayTitle:"birthdayTitle",
+    footer:"footerText"
+  };
+
+  Object.entries(mapping).forEach(([key,id])=>{
+    $(id).innerHTML=t[key];
+  });
+
+  $("calculateBtn").textContent=t.calculate;
+  $("shareBtn").textContent=t.share;
+  $("languageBtn").textContent=lang==="ar"?"EN":"AR";
+
+  if (birthDateValue) displayResult();
+  if ($("error").style.display==="block") showError();
+}
+
+$("calculateBtn").addEventListener("click",calculate);
+
+$("birthDate").addEventListener("keydown",e=>{
+  if(e.key==="Enter") calculate();
+});
+
+$("languageBtn").addEventListener("click",()=>{
+  setLanguage(currentLanguage==="ar"?"en":"ar");
+});
+
+$("themeBtn").addEventListener("click",()=>{
+  document.body.classList.toggle("light");
+  const light=document.body.classList.contains("light");
+  $("themeBtn").textContent=light?"☾":"☀";
+  document.querySelector('meta[name="theme-color"]')
+    .setAttribute("content",light?"#f3f5fb":"#111827");
+});
+
+$("shareBtn").addEventListener("click",async()=>{
+  if (!lastResult) return;
+
+  const t=translations[currentLanguage];
+  const message=t.shareText
+    .replace("{y}",formatNumber(lastResult.years))
+    .replace("{m}",formatNumber(lastResult.months))
+    .replace("{d}",formatNumber(lastResult.days));
+
+  try {
+    if (navigator.share) {
+      await navigator.share({title:"MyAge",text:message});
+    } else if (navigator.clipboard) {
+      await navigator.clipboard.writeText(message);
+      alert(currentLanguage==="ar"?"تم نسخ النتيجة!":"Result copied!");
+    } else {
+      prompt("Copy your result:",message);
+    }
+  } catch(error) {
+    if (error.name!=="AbortError") {
+      alert(currentLanguage==="ar"?"تعذرت المشاركة":"Sharing failed");
+    }
+  }
+});
+
+$("yearNow").textContent=new Date().getFullYear();
+
+// Prevent selecting a future birth date.
+const now=new Date();
+const maxDate=[
+  now.getFullYear(),
+  String(now.getMonth()+1).padStart(2,"0"),
+  String(now.getDate()).padStart(2,"0")
+].join("-");
+
+$("birthDate").max=maxDate;
+
+</script>
+</body>
+</html>
